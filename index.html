@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Policy Literature Repository</title>
+<style>
+  :root { color-scheme: light;
+    --ink:#1a1c1e; --muted:#6b7280; --bg:#faf9f6; --card:#ffffff; --line:#e5e2da;
+    --accent:#7c3aed; --accent2:#0d9488;
+    --epmc:#166534; --epmc-bg:#dcfce7;
+    --cr:#1e40af; --cr-bg:#dbeafe;
+    --ssrn:#6b21a8; --ssrn-bg:#f3e8ff;
+    --nber:#92400e; --nber-bg:#fef3c7;
+    --oa:#0f766e; --oa-bg:#ccfbf1;
+    --s2:#374151; --s2-bg:#e5e7eb;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:900px; margin:0 auto; padding:28px 24px 80px; }
+  h1 { font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+  .sub { color:var(--muted); font-size:13px; margin:4px 0 16px; }
+  .searchrow { display:flex; gap:8px; }
+  #q { flex:1; padding:11px 14px; font-size:15px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); outline:none; }
+  #q:focus { border-color:var(--accent); }
+  button { cursor:pointer; font-family:inherit; }
+  #go { padding:11px 24px; font-size:14px; font-weight:600; color:#fff; background:var(--accent); border:none; border-radius:10px; }
+  #go:disabled { opacity:.5; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); }
+  .chip:hover { border-color:var(--accent); color:var(--accent); }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:16px 0 4px; font-size:12.5px; color:var(--muted); }
+  .controls select, .controls input[type=number] { font-size:12.5px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+  .controls input[type=number] { width:70px; }
+  .srcstatus { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .src { font-size:11px; padding:3px 9px; border-radius:6px; font-weight:600; }
+  .src.fail { opacity:.45; text-decoration:line-through; } .src.wait { opacity:.7; }
+  .b-epmc { color:var(--epmc); background:var(--epmc-bg); }
+  .b-cr   { color:var(--cr); background:var(--cr-bg); }
+  .b-ssrn { color:var(--ssrn); background:var(--ssrn-bg); }
+  .b-nber { color:var(--nber); background:var(--nber-bg); }
+  .b-oa   { color:var(--oa); background:var(--oa-bg); }
+  .b-s2   { color:var(--s2); background:var(--s2-bg); }
+  .extlinks { margin-top:8px; font-size:12px; color:var(--muted); }
+  .extlinks a { color:var(--accent2); text-decoration:none; margin-right:10px; }
+  .extlinks a:hover { text-decoration:underline; }
+  #summary { font-size:13px; color:var(--muted); margin:16px 0 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  .card h3 { font-size:15px; font-weight:650; line-height:1.35; }
+  .card h3 a { color:var(--ink); text-decoration:none; }
+  .card h3 a:hover { color:var(--accent); }
+  .meta { font-size:12px; color:var(--muted); margin-top:4px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  .badges { display:inline-flex; gap:4px; }
+  .badge { font-size:10px; padding:2px 7px; border-radius:5px; font-weight:700; }
+  .desc { font-size:13px; line-height:1.5; color:#3f4147; margin-top:8px; }
+  .desc .more { color:var(--accent); background:none; border:none; font-size:12px; padding:0; }
+  .cardactions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+  .cardactions a { font-size:11.5px; padding:3px 10px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--muted); text-decoration:none; }
+  .cardactions a:hover { border-color:var(--accent); color:var(--accent); }
+  #gapbtn { margin-left:auto; font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:8px; border:1.5px solid var(--accent); color:var(--accent); background:var(--card); }
+  #gapbtn:disabled { opacity:.5; cursor:wait; }
+  #gapout { display:none; background:#f8f5ff; border:1px solid #ddd0f5; border-radius:12px; padding:14px 16px; margin:12px 0; font-size:13px; line-height:1.55; white-space:pre-wrap; }
+  .spinner { text-align:center; padding:30px; color:var(--muted); font-size:13px; }
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:13.5px; }
+  .cit { font-weight:600; color:var(--accent2); }
+  details.settings { margin-top:10px; font-size:12px; color:var(--muted); }
+  details.settings input { width:320px; max-width:100%; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Health Policy &amp; Pharma Regulation — Literature Repository</h1>
+<div class="sub">One search across PubMed/Europe PMC · CrossRef · SSRN · NBER · OpenAlex · Semantic Scholar — deduplicated, ranked by relevance, built to surface knowledge gaps</div>
+
+<div class="searchrow">
+  <input id="q" type="text" placeholder='Try "Hatch-Waxman Act", "skinny labeling", "PBM private label"…' />
+  <button id="go">Search</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<div class="controls">
+  <label>Sort <select id="sort">
+    <option value="rel">Relevance</option>
+    <option value="cit">Citations</option>
+    <option value="new">Newest</option>
+  </select></label>
+  <label>From year <input id="yfrom" type="number" placeholder="any" min="1950" max="2030"></label>
+  <label><input type="checkbox" id="abonly"> Has abstract</label>
+  <button id="gapbtn" style="display:none">✨ Find knowledge gaps</button>
+</div>
+
+<details class="settings">
+  <summary>AI settings (optional — enables gap analysis)</summary>
+  <p style="margin:8px 0 4px">Paste an Anthropic API key to enable the “Find knowledge gaps” analysis. Stored only in your browser.</p>
+  <input id="apikey" type="password" placeholder="sk-ant-…" />
+</details>
+
+<div class="srcstatus" id="srcstatus"></div>
+<div class="extlinks" id="extlinks"></div>
+<div id="gapout"></div>
+<div id="summary"></div>
+<div id="results"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stripTags = s => (s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+
+const EXAMPLES = ["Hatch-Waxman Act","skinny labeling","PBM private label","pay-for-delay settlements","Orange Book patents","drug pricing reform","biosimilar interchangeability","340B program"];
+EXAMPLES.forEach(t => {
+  const b = document.createElement('button'); b.className='chip'; b.textContent=t;
+  b.onclick = () => { $('q').value = t; runSearch(); };
+  $('chips').appendChild(b);
+});
+
+const SOURCES = [
+  { id:'epmc', label:'PubMed / Europe PMC', cls:'b-epmc' },
+  { id:'cr',   label:'CrossRef',            cls:'b-cr' },
+  { id:'ssrn', label:'SSRN',                cls:'b-ssrn' },
+  { id:'nber', label:'NBER',                cls:'b-nber' },
+  { id:'oa',   label:'OpenAlex',            cls:'b-oa' },
+  { id:'s2',   label:'Semantic Scholar',    cls:'b-s2' },
+];
+const SRC_LABEL = Object.fromEntries(SOURCES.map(s=>[s.id,s.label]));
+const SRC_CLS = Object.fromEntries(SOURCES.map(s=>[s.id,s.cls]));
+
+let papers = [];
+let lastQuery = '';
+
+async function fetchJson(url){
+  const r = await fetch(url, { headers: { 'Accept':'application/json' } });
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+function norm(rec){
+  return Object.assign({ doi:null, title:'', authors:[], year:null, venue:'', citations:null, abstract:'', url:null, pmid:null, pmcid:null }, rec);
+}
+
+// ---------- per-source fetchers ----------
+async function fEPMC(q){
+  const d = await fetchJson('https://www.ebi.ac.uk/europepmc/webservices/rest/search?query='+encodeURIComponent(q)+'&format=json&pageSize=20&resultType=core');
+  return (d.resultList?.result||[]).map(r => norm({
+    doi: r.doi, title: r.title,
+    authors: (r.authorString||'').split(',').map(s=>s.trim()).filter(Boolean),
+    year: parseInt(r.pubYear)||null,
+    venue: r.journalInfo?.journal?.title || '',
+    citations: r.citedByCount ?? null, abstract: stripTags(r.abstractText),
+    pmid: r.pmid, pmcid: r.pmcid,
+    url: r.doi ? 'https://doi.org/'+r.doi : (r.pmid ? 'https://pubmed.ncbi.nlm.nih.gov/'+r.pmid : null)
+  }));
+}
+
+function crMap(items){
+  return (items||[]).map(r => norm({
+    doi: r.DOI, title: (r.title&&r.title[0])||'',
+    authors: (r.author||[]).map(a => [a.given,a.family].filter(Boolean).join(' ')),
+    year: r.issued?.['date-parts']?.[0]?.[0] || null,
+    venue: (r['container-title']&&r['container-title'][0]) || '',
+    citations: r['is-referenced-by-count'] ?? null, abstract: stripTags(r.abstract),
+    url: r.URL || (r.DOI ? 'https://doi.org/'+r.DOI : null)
+  }));
+}
+const CR_SEL = '&select=DOI,title,author,issued,container-title,is-referenced-by-count,abstract,URL';
+async function fCR(q){
+  const d = await fetchJson('https://api.crossref.org/works?query.bibliographic='+encodeURIComponent(q)+'&rows=20'+CR_SEL);
+  return crMap(d.message?.items);
+}
+async function fSSRN(q){ // SSRN preprints: DOI prefix 10.2139
+  const d = await fetchJson('https://api.crossref.org/works?query.bibliographic='+encodeURIComponent(q)+'&filter=prefix:10.2139&rows=12'+CR_SEL);
+  return crMap(d.message?.items);
+}
+async function fNBER(q){ // NBER working papers: DOI prefix 10.3386
+  const d = await fetchJson('https://api.crossref.org/works?query.bibliographic='+encodeURIComponent(q)+'&filter=prefix:10.3386&rows=12'+CR_SEL);
+  return crMap(d.message?.items);
+}
+async function fOA(q){
+  const d = await fetchJson('https://api.openalex.org/works?search='+encodeURIComponent(q)+'&per_page=20');
+  return (d.results||[]).map(r => {
+    let abs = '';
+    if (r.abstract_inverted_index){
+      const words = [];
+      for (const [w, pos] of Object.entries(r.abstract_inverted_index)) pos.forEach(p => words[p]=w);
+      abs = words.join(' ');
+    }
+    return norm({
+      doi: r.doi ? r.doi.replace(/^https?:\/\/doi\.org\//,'') : null,
+      title: r.display_name || r.title || '',
+      authors: (r.authorships||[]).map(a => a.author?.display_name).filter(Boolean),
+      year: r.publication_year || null,
+      venue: r.primary_location?.source?.display_name || '',
+      citations: r.cited_by_count ?? null, abstract: abs,
+      url: r.doi || r.primary_location?.landing_page_url || r.id
+    });
+  });
+}
+async function fS2(q){
+  const d = await fetchJson('https://api.semanticscholar.org/graph/v1/paper/search?query='+encodeURIComponent(q)+'&limit=20&fields=title,abstract,year,citationCount,externalIds,venue,authors,url');
+  return (d.data||[]).map(r => norm({
+    doi: r.externalIds?.DOI || null, title: r.title||'',
+    authors: (r.authors||[]).map(a=>a.name), year: r.year||null, venue: r.venue||'',
+    citations: r.citationCount ?? null, abstract: r.abstract||'',
+    url: r.url || (r.externalIds?.DOI ? 'https://doi.org/'+r.externalIds.DOI : null)
+  }));
+}
+const FETCHERS = { epmc:fEPMC, cr:fCR, ssrn:fSSRN, nber:fNBER, oa:fOA, s2:fS2 };
+
+// ---------- merge + rank ----------
+function keyOf(r){
+  if (r.doi) return 'doi:'+r.doi.toLowerCase();
+  const t = (r.title||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,80);
+  return t ? 't:'+t : null;
+}
+function mergeResults(bySource){
+  const map = new Map();
+  for (const [src, arr] of Object.entries(bySource)){
+    arr.forEach((r, rank) => {
+      const k = keyOf(r);
+      if (!k) return;
+      let m = map.get(k);
+      if (!m){ m = Object.assign({}, r, { sources:{}, score:0 }); map.set(k, m); }
+      m.sources[src] = rank;
+      if (!m.abstract && r.abstract) m.abstract = r.abstract;
+      if ((m.citations==null) && r.citations!=null) m.citations = r.citations;
+      if (!m.venue && r.venue) m.venue = r.venue;
+      if (!m.pmid && r.pmid) m.pmid = r.pmid;
+      if (!m.url && r.url) m.url = r.url;
+      if (!m.year && r.year) m.year = r.year;
+      if (m.authors.length===0 && r.authors.length) m.authors = r.authors;
+    });
+  }
+  const out = [...map.values()];
+  out.forEach(m => {
+    let s = 0;
+    for (const rank of Object.values(m.sources)) s += 1/(15+rank);
+    s *= 100;
+    s += Math.log10(1+(m.citations||0)) * 1.2;
+    if (m.abstract) s += 0.4;
+    m.score = s;
+  });
+  return out;
+}
+
+// ---------- render ----------
+function currentList(){
+  const yf = parseInt($('yfrom').value)||0;
+  const ab = $('abonly').checked;
+  let list = papers.filter(p => (!yf || (p.year && p.year>=yf)) && (!ab || p.abstract));
+  const s = $('sort').value;
+  if (s==='cit') list.sort((a,b)=>(b.citations||0)-(a.citations||0));
+  else if (s==='new') list.sort((a,b)=>(b.year||0)-(a.year||0));
+  else list.sort((a,b)=>b.score-a.score);
+  return list;
+}
+
+function descHtml(p, i){
+  if (!p.abstract) return '<div class="desc" style="color:#9ca3af">No abstract available from these sources — use the links below.</div>';
+  const short = p.abstract.length > 340;
+  const t = short ? p.abstract.slice(0,340).replace(/\s\S*$/,'')+'… ' : p.abstract;
+  return '<div class="desc" id="d'+i+'">'+esc(t)+(short?'<button class="more" onclick="expandDesc('+i+')">more</button>':'')+'</div>';
+}
+window.expandDesc = i => { const list=currentList(); $('d'+i).innerHTML = esc(list[i].abstract); };
+
+function render(){
+  const list = currentList();
+  $('summary').textContent = list.length ? list.length+' unique papers for “'+lastQuery+'”' : '';
+  $('results').innerHTML = list.length ? '' : (papers.length ? '<div class="empty">No papers match the current filters.</div>' : '');
+  list.forEach((p,i) => {
+    const div = document.createElement('div'); div.className='card';
+    const auth = p.authors.slice(0,3).join(', ') + (p.authors.length>3?' et al.':'');
+    const badges = Object.keys(p.sources).map(s=>'<span class="badge '+SRC_CLS[s]+'">'+esc(SRC_LABEL[s])+'</span>').join('');
+    const links = [];
+    if (p.url) links.push('<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Full text / DOI ↗</a>');
+    if (p.pmid) links.push('<a href="https://pubmed.ncbi.nlm.nih.gov/'+esc(p.pmid)+'/" target="_blank" rel="noopener">PubMed ↗</a>');
+    links.push('<a href="https://scholar.google.com/scholar?q='+encodeURIComponent('"'+p.title+'"')+'" target="_blank" rel="noopener">Google Scholar ↗</a>');
+    div.innerHTML =
+      '<h3>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">':'')+esc(p.title)+(p.url?'</a>':'')+'</h3>'+
+      '<div class="meta">'+
+        (auth?'<span>'+esc(auth)+'</span>':'')+
+        (p.year?'<span>'+p.year+'</span>':'')+
+        (p.venue?'<span><i>'+esc(p.venue)+'</i></span>':'')+
+        (p.citations!=null?'<span class="cit">'+p.citations+' citations</span>':'')+
+        '<span class="badges">'+badges+'</span>'+
+      '</div>'+
+      descHtml(p,i)+
+      '<div class="cardactions">'+links.join('')+'</div>';
+    $('results').appendChild(div);
+  });
+}
+
+// ---------- AI gap analysis (optional, needs API key) ----------
+$('apikey').addEventListener('change', () => {
+  try { localStorage.setItem('litrepo_key', $('apikey').value.trim()); } catch(e){}
+});
+$('gapbtn').onclick = async () => {
+  const key = $('apikey').value.trim();
+  const out = $('gapout');
+  if (!key){
+    out.style.display='block';
+    out.textContent = 'To enable gap analysis, add an Anthropic API key under “AI settings” above (get one at console.anthropic.com). Everything else works without it.';
+    return;
+  }
+  const btn = $('gapbtn'); btn.disabled = true; btn.textContent = 'Analyzing…';
+  const list = currentList().slice(0,30).map(p =>
+    '- '+p.title+' ('+(p.year||'n.d.')+(p.venue?', '+p.venue:'')+') — '+(p.abstract||'').slice(0,280)).join('\n');
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-haiku-4-5-20251001', max_tokens:1200,
+        messages:[{ role:'user', content:
+          'These are literature search results on "'+lastQuery+'" from PubMed, CrossRef, SSRN, NBER and others. As a health-policy/pharma-regulation research assistant: 1) Summarize the 3-5 major themes covered. 2) Identify apparent KNOWLEDGE GAPS — angles, methods, populations, or recent developments that seem understudied. 3) Suggest 3 follow-up search queries. Be concise; short bullets; plain text only.\n\n'+list }]
+      })
+    });
+    const d = await r.json();
+    out.style.display='block';
+    out.textContent = d.content?.[0]?.text || ('Error: '+(d.error?.message||'unknown'));
+  } catch(e){
+    out.style.display='block'; out.textContent = 'AI request failed: '+e.message;
+  }
+  btn.disabled = false; btn.textContent = '✨ Find knowledge gaps';
+};
+
+function extLinks(q){
+  const e = encodeURIComponent(q);
+  $('extlinks').innerHTML = 'No-API sources (open directly): '+
+    '<a target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q='+e+'">Google Scholar ↗</a>'+
+    '<a target="_blank" rel="noopener" href="https://papers.ssrn.com/sol3/results.cfm?npage=1&term='+e+'">SSRN ↗</a>'+
+    '<a target="_blank" rel="noopener" href="https://www.nber.org/search?page=1&perPage=50&q='+e+'">NBER ↗</a>'+
+    '<a target="_blank" rel="noopener" href="https://heinonline.org/HOL/LuceneSearch?terms='+e+'">HeinOnline ↗</a>'+
+    '<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/?term='+e+'">PubMed ↗</a>';
+}
+
+// ---------- orchestration ----------
+async function runSearch(){
+  const q = $('q').value.trim();
+  if (!q) return;
+  lastQuery = q;
+  try { localStorage.setItem('litrepo_q', q); } catch(e){}
+  $('go').disabled = true;
+  $('results').innerHTML = '<div class="spinner">Querying six sources in parallel…</div>';
+  $('summary').textContent=''; $('gapout').style.display='none'; $('gapbtn').style.display='none';
+  extLinks(q);
+  $('srcstatus').innerHTML = '';
+  const pills = {};
+  SOURCES.forEach(s => {
+    const el = document.createElement('span');
+    el.className = 'src wait '+s.cls; el.textContent = s.label+' …';
+    pills[s.id]=el; $('srcstatus').appendChild(el);
+  });
+  const bySource = {};
+  await Promise.all(SOURCES.map(async s => {
+    try {
+      const arr = await FETCHERS[s.id](q);
+      bySource[s.id] = arr;
+      pills[s.id].className = 'src '+s.cls;
+      pills[s.id].textContent = s.label+' · '+arr.length;
+    } catch(e){
+      bySource[s.id] = [];
+      pills[s.id].className = 'src fail '+s.cls;
+      pills[s.id].textContent = s.label+' · unavailable';
+    }
+  }));
+  papers = mergeResults(bySource);
+  $('go').disabled = false;
+  if (papers.length) $('gapbtn').style.display='inline-block';
+  if (!papers.length){
+    $('results').innerHTML = '<div class="empty">Nothing found — try broader terms, or use the direct links above.</div>';
+    return;
+  }
+  render();
+}
+
+$('go').onclick = runSearch;
+$('q').addEventListener('keydown', e => { if (e.key==='Enter') runSearch(); });
+['sort','yfrom','abonly'].forEach(id => $(id).addEventListener('change', render));
+
+// restore last session
+try {
+  const k = localStorage.getItem('litrepo_key'); if (k) $('apikey').value = k;
+  const q = localStorage.getItem('litrepo_q');
+  if (q){ $('q').value = q; runSearch(); }
+} catch(e){}
+</script>
+</body>
+</html>
